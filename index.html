@@ -86,12 +86,21 @@
     to { opacity: 1; }
   }
 
-  /* Swipeable Hero Carousel */
+  /* Swipeable Hero Stacked Deck */
   .hero-shell {
-    overflow: visible;
     position: relative;
+    height: 162px;
+    padding: 0 4px 4px 0;
+  }
+  .hero-stack {
+    position: relative;
+    width: 100%;
+    height: 158px;
+    touch-action: pan-y;
   }
   .hero-card-drag {
+    position: absolute;
+    inset: 0;
     border-radius: 6px;
     border: 2.5px solid var(--satin-red-border);
     box-shadow: 4px 4px 0px var(--satin-red-border);
@@ -99,9 +108,7 @@
     height: 158px;
     display: flex;
     flex-direction: column;
-    position: relative;
-    touch-action: pan-y;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
     will-change: transform, opacity;
   }
   .hero-scroll {
@@ -366,33 +373,15 @@ const mk = (id, name, amount, due, end) => ({ id, name, amount, due: due || '', 
 
 const DEF = {
   income: [
-    { id: 'i1', name: 'Take-home pay', amount: 6900 },
-    { id: 'i2', name: 'Kekwa rental', amount: 800 },
-    { id: 'i3', name: 'Sfera rental', amount: 1800 }
+    { id: 'i1', name: 'Monthly salary', amount: 0 }
   ],
   items: [
-    mk('b1', 'Kekwa instalment', 474),
-    mk('b2', 'Sfera instalment', 1473),
-    mk('b3', 'Myra', 2000),
-    mk('b4', 'Saga', 342),
-    mk('b5', 'Digi', 75),
-    mk('b6', 'Personal loan', 879),
-    mk('b7', 'Transport (self)', 200),
-    mk('b8', 'Tabung Raya', 150),
-    mk('b9', 'Tabung Venice', 161),
-    mk('b10', 'Tabung roadtax', 100),
-    mk('b11', 'TNB + air', 400),
-    mk('b12', 'Takaful', 318),
-    mk('b13', 'Sfera maintenance instalment', 333.3, '', '2027-08'),
-    mk('b14', 'Hutang bgmin', 400, '', '2027-01'),
-    mk('b15', 'IWK Kekwa', 0),
-    mk('b16', 'IWK Sfera', 0),
-    mk('b17', 'Majlis Kekwa', 0),
-    mk('b18', 'Majlis Sfera', 0),
-    mk('b19', 'Maintenance Kekwa', 50),
-    mk('b20', 'Maintenance Sfera', 333.3)
+    mk('b1', 'Rent / Housing', 0),
+    mk('b2', 'Utilities (Electric / Water)', 0),
+    mk('b3', 'Internet / Phone', 0),
+    mk('b4', 'Car / Transport', 0)
   ],
-  foodBudget: 1500,
+  foodBudget: 1000,
   paid: {},
   tx: {}
 };
@@ -486,10 +475,10 @@ function render() {
       </div>
     </div>
 
-    <!-- Swipeable 3-View Hero Card (Entire card drags) -->
+    <!-- Swipeable 3-View Hero Card (Stacked Deck) -->
     <div class="hero-shell">
-      <div class="hero-card-drag s${heroSlide}" id="heroTrack">
-        ${heroSlide === 0 ? `
+      <div class="hero-stack" id="heroTrack">
+        <div class="hero-card-drag s0" data-slide="0" style="z-index:3;transform:${heroSlide === 0 ? 'translate3d(0,0,0) scale(1)' : 'translate3d(-110%,0,0) scale(1)'};opacity:${heroSlide === 0 ? '1' : '0'};pointer-events:${heroSlide === 0 ? 'auto' : 'none'}">
           <div class="flex items-center justify-between">
             <button data-act="fliphero" class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--mut)] hover:text-[var(--pen)] transition">
               <span>${heroMainLabel}</span>
@@ -511,7 +500,9 @@ function render() {
               <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width:${pct}%"></div>
             </div>
           </div>
-        ` : heroSlide === 1 ? `
+        </div>
+
+        <div class="hero-card-drag s1" data-slide="1" style="z-index:2;transform:${heroSlide === 1 ? 'translate3d(0,0,0) scale(1)' : (heroSlide < 1 ? 'translate3d(0,0,0) scale(0.97)' : 'translate3d(-110%,0,0) scale(1)')};opacity:${heroSlide <= 1 ? '1' : '0'};pointer-events:${heroSlide === 1 ? 'auto' : 'none'}">
           <div class="flex items-center justify-between mb-2 flex-none">
             <span class="text-xs font-bold uppercase tracking-wider text-[#7a1019]">Bills separation</span>
             <span class="text-xs font-bold num text-[#7a1019]">${fmt(total)}</span>
@@ -531,7 +522,9 @@ function render() {
               }).join('')}
             </div>
           </div>
-        ` : `
+        </div>
+
+        <div class="hero-card-drag s2" data-slide="2" style="z-index:1;transform:${heroSlide === 2 ? 'translate3d(0,0,0) scale(1)' : 'translate3d(0,0,0) scale(0.97)'};opacity:1;pointer-events:${heroSlide === 2 ? 'auto' : 'none'}">
           <div class="flex items-center justify-between mb-2 flex-none">
             <span class="text-xs font-bold uppercase tracking-wider text-rose-200">% of monthly income</span>
             <span class="text-xs font-bold num text-white">${fmt(inc)}</span>
@@ -550,7 +543,7 @@ function render() {
               </div>`;
             }).join('')}
           </div>
-        `}
+        </div>
       </div>
     </div>
     <div class="hero-dots">
@@ -867,6 +860,34 @@ let sx = 0, sy = 0, dx = 0, row = null, lock = null;
 let hsx = 0, hsy = 0, hlock = null, hdx = 0, hTrack = null;
 const A = $('#app');
 
+function syncHeroDots() {
+  document.querySelectorAll('.hero-dot').forEach((d, idx) => {
+    d.classList.toggle('active', idx === heroSlide);
+  });
+}
+
+function setHeroSlide(idx, animate = true) {
+  heroSlide = Math.max(0, Math.min(2, idx));
+  document.querySelectorAll('.hero-card-drag[data-slide]').forEach(card => {
+    const s = Number(card.dataset.slide);
+    card.style.transition = animate ? '' : 'none';
+    if (s < heroSlide) {
+      card.style.transform = 'translate3d(-110%,0,0) scale(1)';
+      card.style.opacity = '0';
+      card.style.pointerEvents = 'none';
+    } else if (s === heroSlide) {
+      card.style.transform = 'translate3d(0,0,0) scale(1)';
+      card.style.opacity = '1';
+      card.style.pointerEvents = 'auto';
+    } else {
+      card.style.transform = 'translate3d(0,0,0) scale(0.97)';
+      card.style.opacity = '1';
+      card.style.pointerEvents = 'none';
+    }
+  });
+  syncHeroDots();
+}
+
 A.addEventListener('touchstart', e => {
   const ht = e.target.closest('#heroTrack');
   if (ht && !editing) {
@@ -875,7 +896,7 @@ A.addEventListener('touchstart', e => {
     hsy = e.touches[0].clientY;
     hdx = 0;
     hlock = null;
-    hTrack.style.transition = 'none';
+    ht.querySelectorAll('.hero-card-drag').forEach(c => { c.style.transition = 'none'; });
     return;
   }
   const r = e.target.closest('.row[data-id]');
@@ -889,12 +910,38 @@ A.addEventListener('touchmove', e => {
     const x = e.touches[0].clientX - hsx, y = e.touches[0].clientY - hsy;
     if (hlock === null && (Math.abs(x) > 8 || Math.abs(y) > 8)) hlock = Math.abs(x) > Math.abs(y);
     if (hlock) {
-      let drag = x;
-      if ((heroSlide === 0 && drag > 0) || (heroSlide === 2 && drag < 0)) drag *= 0.25;
       hdx = x;
-      const fade = Math.max(0.75, 1 - Math.abs(drag) / 480);
-      hTrack.style.transform = `translateX(${drag}px)`;
-      hTrack.style.opacity = String(fade);
+      const w = hTrack.clientWidth || 320;
+      const curCard = hTrack.querySelector(`.hero-card-drag[data-slide="${heroSlide}"]`);
+      const nextCard = hTrack.querySelector(`.hero-card-drag[data-slide="${heroSlide + 1}"]`);
+      const prevCard = hTrack.querySelector(`.hero-card-drag[data-slide="${heroSlide - 1}"]`);
+
+      if (x < 0) {
+        if (heroSlide < 2) {
+          const prog = Math.min(1, Math.abs(x) / w);
+          if (curCard) {
+            curCard.style.transform = `translate3d(${x}px,0,0)`;
+            curCard.style.opacity = String(1 - prog * 0.4);
+          }
+          if (nextCard) {
+            nextCard.style.transform = `translate3d(0,0,0) scale(${0.97 + 0.03 * prog})`;
+            nextCard.style.opacity = '1';
+          }
+        } else if (curCard) {
+          curCard.style.transform = `translate3d(${x * 0.25}px,0,0)`;
+        }
+      } else if (x > 0) {
+        if (heroSlide > 0 && prevCard) {
+          const prog = Math.min(1, x / w);
+          prevCard.style.transform = `translate3d(${-w + x}px,0,0)`;
+          prevCard.style.opacity = String(0.6 + 0.4 * prog);
+          if (curCard) {
+            curCard.style.transform = `translate3d(0,0,0) scale(${1 - 0.03 * prog})`;
+          }
+        } else if (curCard) {
+          curCard.style.transform = `translate3d(${x * 0.25}px,0,0)`;
+        }
+      }
       return;
     }
   }
@@ -909,17 +956,14 @@ A.addEventListener('touchmove', e => {
 
 A.addEventListener('touchend', () => {
   if (hTrack) {
-    hTrack.style.transition = '';
-    if (hlock && Math.abs(hdx) > 55) {
-      if (hdx < 0 && heroSlide < 2) heroSlide++;
-      else if (hdx > 0 && heroSlide > 0) heroSlide--;
-      hTrack = null; hsx = 0; hdx = 0; hlock = null;
-      render();
-      return;
+    let nextSlide = heroSlide;
+    if (hlock && Math.abs(hdx) > 45) {
+      if (hdx < 0 && heroSlide < 2) nextSlide++;
+      else if (hdx > 0 && heroSlide > 0) nextSlide--;
     }
-    hTrack.style.transform = '';
-    hTrack.style.opacity = '';
     hTrack = null; hsx = 0; hdx = 0; hlock = null;
+    setHeroSlide(nextSlide, true);
+    return;
   }
   if (!row) return;
   const id = row.dataset.id, go = lock && dx > 85;
