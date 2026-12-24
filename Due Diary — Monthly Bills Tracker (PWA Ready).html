@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Due Diary — Monthly Bills Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- PWA Meta Tags & Self-Contained Manifest / App Icon -->
+<meta name="theme-color" content="#9e1b24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Due Diary">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%239e1b24'/%3E%3Crect x='22' y='22' width='148' height='148' rx='24' fill='none' stroke='%23fffdf9' stroke-width='8'/%3E%3Cpath d='M52 72h56M52 100h88M52 128h44' stroke='%23fffdf9' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M116 128l14 14 26-26' fill='none' stroke='%23fffdf9' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%239e1b24'/%3E%3Crect x='22' y='22' width='148' height='148' rx='24' fill='none' stroke='%23fffdf9' stroke-width='8'/%3E%3Cpath d='M52 72h56M52 100h88M52 128h44' stroke='%23fffdf9' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M116 128l14 14 26-26' fill='none' stroke='%23fffdf9' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Due%20Diary%22%2C%22short_name%22%3A%22Due%20Diary%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f6f3ee%22%2C%22theme_color%22%3A%22%239e1b24%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2740%27%2520fill%3D%27%25239e1b24%27%2F%253E%253Crect%2520x%3D%2722%27%2520y%3D%2722%27%2520width%3D%27148%27%2520height%3D%27148%27%2520rx%3D%2724%27%2520fill%3D%27none%27%2520stroke%3D%27%2523fffdf9%27%2520stroke-width%3D%278%27%2F%253E%253Cpath%2520d%3D%27M52%252072h56M52%2520100h88M52%2520128h44%27%2520stroke%3D%27%2523fffdf9%27%2520stroke-width%3D%2712%27%2520stroke-linecap%3D%27round%27%2F%253E%253Cpath%2520d%3D%27M116%2520128l14%252014%252026-26%27%2520fill%3D%27none%27%2520stroke%3D%27%2523fffdf9%27%2520stroke-width%3D%2712%27%2520stroke-linecap%3D%27round%27%2520stroke-linejoin%3D%27round%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+<!-- Modern Typography: Plus Jakarta Sans for crisp UI & JetBrains Mono for tabular numbers -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Space Grotesk"', 'system-ui', '-apple-system', 'sans-serif'],
+          serif: ['"DM Serif Display"', 'Georgia', 'serif'],
+          mono: ['"Space Mono"', 'monospace'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  :root {
+    --bg: #f6f3ee;
+    --card: #fffdf9;
+    --ink: #1a1816;
+    --mut: #6d675e;
+    --rule: #dcd4c7;
+    --pen: #9e1b24;
+    --pen-soft: #f9e6e7;
+    --ok: #1b7a53;
+    --okbg: #d9f2e6;
+    --warn: #c46a10;
+    --bad: #b92828;
+    --shadow-sm: 0 2px 0 0 rgba(26, 24, 22, 0.06);
+    --shadow-md: 4px 4px 0 0 rgba(26, 24, 22, 0.08);
+    --hero-grad: linear-gradient(135deg, #2c0508 0%, #5a0b12 36%, #7a1019 54%, #480a0f 76%, #240407 100%);
+    --satin-red-border: #9e1b24;
+    color-scheme: light;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    background-image: radial-gradient(var(--rule) 0.7px, transparent 0.7px);
+    background-size: 18px 18px;
+    color: var(--ink);
+    font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  #app {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 16px 16px 96px;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0.5; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Swipeable Hero Carousel */
+  .hero-shell {
+    overflow: visible;
+    position: relative;
+  }
+  .hero-card-drag {
+    border-radius: 6px;
+    border: 2.5px solid var(--satin-red-border);
+    box-shadow: 4px 4px 0px var(--satin-red-border);
+    padding: 18px 20px;
+    height: 158px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    touch-action: pan-y;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    will-change: transform, opacity;
+  }
+  .hero-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(122, 16, 25, 0.35) transparent;
+  }
+  .hero-card-drag.s2 .hero-scroll {
+    scrollbar-color: rgba(255, 220, 224, 0.4) transparent;
+  }
+  .hero-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+  .hero-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .hero-scroll::-webkit-scrollbar-thumb {
+    background: rgba(122, 16, 25, 0.35);
+    border-radius: 999px;
+  }
+  .hero-card-drag.s2 .hero-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 220, 224, 0.4);
+  }
+  /* Shade 1: Original Cream Card */
+  .hero-card-drag.s0 {
+    background: var(--card);
+    color: var(--ink);
+  }
+  /* Shade 2: Soft Satin Rose */
+  .hero-card-drag.s1 {
+    background: linear-gradient(145deg, #fdf3f4 0%, #f5dcdf 100%);
+    color: #2b090c;
+  }
+  /* Shade 3: Deep Satin Metal Red */
+  .hero-card-drag.s2 {
+    background: linear-gradient(135deg, #3c070c 0%, #680d16 48%, #47090f 100%);
+    color: #fff8f8;
+  }
+
+  .hero-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 10px 0 20px;
+  }
+  .hero-dot {
+    height: 7px;
+    width: 7px;
+    border-radius: 999px;
+    background: var(--rule);
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .hero-dot.active {
+    width: 22px;
+    background: var(--satin-red-border);
+  }
+
+  .btn-satin {
+    background: var(--bg);
+    color: var(--pen);
+    border: 2.5px solid var(--satin-red-border);
+    border-radius: 6px;
+    box-shadow: 2px 2px 0px var(--satin-red-border);
+    transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .btn-satin:hover {
+    background: var(--pen-soft);
+  }
+  .btn-satin:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px var(--satin-red-border);
+  }
+
+  .surface-card {
+    background: var(--card);
+    border: 1.5px solid var(--rule);
+    border-radius: 6px;
+    box-shadow: var(--shadow-md);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .num {
+    font-family: "Space Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Swipeable Bill Rows */
+  .row {
+    position: relative;
+    background: var(--okbg);
+    border-top: 1px solid var(--rule);
+    overflow: hidden;
+  }
+  .row:first-child {
+    border-top: 0;
+  }
+  .row::before {
+    content: attr(data-hint);
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    color: var(--ok);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rowin {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--card);
+    touch-action: pan-y;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+  }
+  .rowin:active {
+    background: var(--pen-soft);
+  }
+
+  .ck {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    color: transparent;
+    transition: all 0.15s ease;
+    background: transparent;
+  }
+  .ck:hover {
+    border-color: var(--ok);
+  }
+  .paid .ck {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+    transform: scale(1.05);
+  }
+
+  .nm em {
+    font-style: normal;
+    font-weight: 600;
+    font-size: 15px;
+    background: linear-gradient(var(--mut), var(--mut)) 0 55%/0 1.5px no-repeat;
+    transition: background-size 0.25s ease, color 0.25s ease;
+  }
+  .paid .nm em {
+    background-size: 100% 1.5px;
+    color: var(--mut);
+  }
+
+  /* Bottom Sheet Modal */
+  .sheet {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    animation: fadeIn 0.2s ease;
+  }
+  .sheet .box {
+    background: var(--card);
+    color: var(--ink);
+    width: 100%;
+    max-width: 520px;
+    border-top: 2px solid var(--ink);
+    border-radius: 12px 12px 0 0;
+    padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.2);
+    animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  input, select, textarea {
+    font: inherit;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1.5px solid var(--rule);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--pen);
+    box-shadow: 0 0 0 2px var(--pen-soft);
+  }
+
+  details summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] .chev {
+    transform: rotate(180deg);
+  }
+  .chev {
+    transition: transform 0.2s ease;
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// Categorize bills automatically or use user's explicit choice
+const BILL_CATS = [
+  { key: 'Property', color: '#7a1019' },
+  { key: 'Loans & Debt', color: '#a81f29' },
+  { key: 'Utilities & Takaful', color: '#d45d66' },
+  { key: 'Tabung & Savings', color: '#e5989e' },
+  { key: 'Transport', color: '#3b0b10' },
+  { key: 'Food', color: '#8d5a5f' },
+  { key: 'Family & Other', color: '#5c4144' },
+];
+function inferCat(name) {
+  const n = (name || '').toLowerCase();
+  if (/kekwa|sfera|maintenance|iwk|majlis|rent|house|home/.test(n)) return 'Property';
+  if (/loan|hutang|credit|ptptn|bnpl|installment|instalment/.test(n)) return 'Loans & Debt';
+  if (/tabung|save|saving|raya|venice|roadtax/.test(n)) return 'Tabung & Savings';
+  if (/tnb|air|digi|celcom|maxis|umobile|takaful|insur|internet|wifi|unifi|water|elec/.test(n)) return 'Utilities & Takaful';
+  if (/saga|transport|car|petrol|toll|parking|grab/.test(n)) return 'Transport';
+  if (/food|grocery|groceries|makan/.test(n)) return 'Food';
+  return 'Family & Other';
+}
+function groupBills(items, foodAmt, otherAmt) {
+  const buckets = {};
+  BILL_CATS.forEach(c => { buckets[c.key] = { amt: 0, color: c.color }; });
+  items.forEach(i => {
+    const a = Number(i.amount) || 0;
+    if (!a) return;
+    const cat = i.cat && buckets[i.cat] ? i.cat : inferCat(i.name);
+    buckets[cat].amt += a;
+  });
+  if (foodAmt > 0) buckets['Food'].amt += foodAmt;
+  if (otherAmt > 0) buckets['Family & Other'].amt += otherAmt;
+  return Object.entries(buckets)
+    .map(([name, v]) => ({ name, amt: Math.round(v.amt * 100) / 100, color: v.color }))
+    .filter(x => x.amt > 0)
+    .sort((a, b) => b.amt - a.amt);
+}
+
+const KEY = 'bills-v1';
+const mk = (id, name, amount, due, end) => ({ id, name, amount, due: due || '', end: end || '' });
+
+const DEF = {
+  income: [
+    { id: 'i1', name: 'Take-home pay', amount: 6900 },
+    { id: 'i2', name: 'Kekwa rental', amount: 800 },
+    { id: 'i3', name: 'Sfera rental', amount: 1800 }
+  ],
+  items: [
+    mk('b1', 'Kekwa instalment', 474),
+    mk('b2', 'Sfera instalment', 1473),
+    mk('b3', 'Myra', 2000),
+    mk('b4', 'Saga', 342),
+    mk('b5', 'Digi', 75),
+    mk('b6', 'Personal loan', 879),
+    mk('b7', 'Transport (self)', 200),
+    mk('b8', 'Tabung Raya', 150),
+    mk('b9', 'Tabung Venice', 161),
+    mk('b10', 'Tabung roadtax', 100),
+    mk('b11', 'TNB + air', 400),
+    mk('b12', 'Takaful', 318),
+    mk('b13', 'Sfera maintenance instalment', 333.3, '', '2027-08'),
+    mk('b14', 'Hutang bgmin', 400, '', '2027-01'),
+    mk('b15', 'IWK Kekwa', 0),
+    mk('b16', 'IWK Sfera', 0),
+    mk('b17', 'Majlis Kekwa', 0),
+    mk('b18', 'Majlis Sfera', 0),
+    mk('b19', 'Maintenance Kekwa', 50),
+    mk('b20', 'Maintenance Sfera', 333.3)
+  ],
+  foodBudget: 1500,
+  paid: {},
+  tx: {}
+};
+
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
+if (!S || !S.items) S = JSON.parse(JSON.stringify(DEF));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const now = new Date();
+let ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+let editing = null, confirmDel = false, toast = null, toastT = null, paidOpen = false;
+let heroSlide = 0; // 0 = summary, 1 = donut pie chart, 2 = % of income
+let heroMode = 'left'; // 'left' | 'due'
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = n => 'RM ' + Number(n).toLocaleString('en-MY', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const sum = a => a.reduce((t, x) => t + x, 0);
+const monthName = k => { const [y, m] = k.split('-'); return new Date(+y, +m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); };
+const shift = d => { let [y, m] = ym.split('-').map(Number); m += d; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } ym = y + '-' + String(m).padStart(2, '0'); };
+const active = i => !i.end || ym <= i.end;
+
+const catEmoji = { Food: '🍔', Transport: '🚗', Kids: '🧸', Other: '🛍️' };
+const checkSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+function donutSvg(groups, total) {
+  const size = 96, r = 34, cx = 48, cy = 48, sw = 13;
+  const circ = 2 * Math.PI * r;
+  if (!total || !groups.length) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="flex-none"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e5cfd2" stroke-width="${sw}"/></svg>`;
+  }
+  let offset = 0;
+  const segs = groups.map(g => {
+    const len = (g.amt / total) * circ;
+    const s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${g.color}" stroke-width="${sw}" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    offset += len;
+    return s;
+  }).join('');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="flex-none">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ecd9dc" stroke-width="${sw}"/>
+    ${segs}
+    <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" font-weight="700" fill="#5a0b12">${groups.length}</text>
+    <text x="${cx}" y="${cy + 10}" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="8.5" font-weight="600" fill="#7a4c51">CATS</text>
+  </svg>`;
+}
+
+function render() {
+  const items = S.items.filter(active);
+  const paid = S.paid[ym] || {};
+  const tx = S.tx[ym] || [];
+
+  const total = sum(items.map(i => i.amount));
+  const paidAmt = sum(items.filter(i => paid[i.id]).map(i => i.amount));
+  const paidCount = items.filter(i => paid[i.id]).length;
+  const inc = sum(S.income.map(i => i.amount));
+  const food = sum(tx.filter(t => t.cat === 'Food').map(t => t.amt));
+  const other = sum(tx.filter(t => t.cat !== 'Food').map(t => t.amt));
+  const left = inc - total - Math.max(S.foodBudget, food) - other;
+  const stillToPay = total - paidAmt;
+  const pct = total ? Math.round((paidAmt / total) * 100) : 0;
+  const fpct = Math.min(100, S.foodBudget ? Math.round((food / S.foodBudget) * 100) : 0);
+  const foodOver = food > S.foodBudget;
+
+  const billGroups = groupBills(items, 0, 0);
+  const incomeGroups = groupBills(items, Math.max(S.foodBudget, food), other);
+
+  const heroMainLabel = heroMode === 'left' ? 'Left this month' : 'Still to pay';
+  const heroMainVal = heroMode === 'left' ? left : stillToPay;
+  const heroSubText = heroMode === 'left'
+    ? `Still to pay <strong class="text-[var(--ink)] num">${fmt(stillToPay)}</strong> of ${fmt(total)}`
+    : `Left this month <strong class="${left < 0 ? 'text-[var(--bad)]' : 'text-[var(--ink)]'} num">${fmt(Math.round(left * 100) / 100)}</strong>`;
+
+  let h = `
+    <!-- Brand Header & Month Switcher -->
+    <div class="flex items-center justify-between gap-2 mb-4">
+      <div class="flex items-center gap-2 select-none">
+        <div class="w-8 h-8 rounded-[6px] bg-[#9e1b24] border-2 border-[#1a1816] shadow-[2px_2px_0_#1a1816] flex items-center justify-center flex-none">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fffdf9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/>
+            <path d="M5 7h8"/>
+            <path d="M5 17h6"/>
+            <polyline points="15 16 17 18 21 14"/>
+          </svg>
+        </div>
+        <span class="font-serif text-[22px] leading-none tracking-tight text-[var(--ink)]">Due Diary</span>
+      </div>
+
+      <div class="flex items-center gap-0.5 bg-[var(--card)] border border-[var(--rule)] rounded-full p-1 shadow-sm">
+        <button data-act="prev" aria-label="Previous month" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[var(--bg)] text-[var(--ink)] transition active:scale-95">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="px-2 text-[13.5px] font-bold tracking-tight select-none min-w-[118px] text-center">${monthName(ym)}</div>
+        <button data-act="next" aria-label="Next month" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[var(--bg)] text-[var(--ink)] transition active:scale-95">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Swipeable 3-View Hero Card (Entire card drags) -->
+    <div class="hero-shell">
+      <div class="hero-card-drag s${heroSlide}" id="heroTrack">
+        ${heroSlide === 0 ? `
+          <!-- Slide 1: Summary (Cream) -->
+          <div class="flex items-center justify-between">
+            <button data-act="fliphero" class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--mut)] hover:text-[var(--pen)] transition">
+              <span>${heroMainLabel}</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--okbg)] text-[var(--ok)] num">${paidCount}/${items.length} paid</span>
+          </div>
+
+          <div class="text-[38px] leading-tight font-extrabold tracking-tight mt-1.5 num ${heroMode === 'left' && left < 0 ? 'text-[var(--bad)]' : 'text-[var(--ink)]'}">
+            ${fmt(Math.round(heroMainVal * 100) / 100)}
+          </div>
+
+          <div class="mt-4">
+            <div class="flex justify-between text-xs text-[var(--mut)] mb-1.5 font-medium">
+              <span>${heroSubText}</span>
+              <span class="text-[var(--ok)] font-bold num">${pct}%</span>
+            </div>
+            <div class="h-2 bg-[var(--bg)] border border-[var(--rule)] rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width:${pct}%"></div>
+            </div>
+          </div>
+        ` : heroSlide === 1 ? `
+          <!-- Slide 2: Bills Separation Pie/Donut Chart (Soft Rose) -->
+          <div class="flex items-center justify-between mb-2 flex-none">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#7a1019]">Bills separation</span>
+            <span class="text-xs font-bold num text-[#7a1019]">${fmt(total)}</span>
+          </div>
+          <div class="flex items-center gap-3.5 flex-1 min-h-0">
+            ${donutSvg(billGroups, total)}
+            <div class="hero-scroll h-full space-y-1.5">
+              ${billGroups.map(g => {
+                const p = total ? Math.round((g.amt / total) * 100) : 0;
+                return `<div class="flex items-center justify-between gap-2 text-[11.5px]">
+                  <span class="flex items-center gap-1.5 min-w-0">
+                    <i class="w-2.5 h-2.5 rounded-sm flex-none" style="background:${g.color}"></i>
+                    <span class="truncate font-semibold text-[#3d1015]">${esc(g.name)}</span>
+                  </span>
+                  <span class="num font-bold text-[#7a1019] flex-none">${p}%</span>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : `
+          <!-- Slide 3: % of Total Income (Deep Satin Metal Red) -->
+          <div class="flex items-center justify-between mb-2 flex-none">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-200">% of monthly income</span>
+            <span class="text-xs font-bold num text-white">${fmt(inc)}</span>
+          </div>
+          <div class="hero-scroll space-y-2">
+            ${incomeGroups.map(g => {
+              const p = inc ? Math.round((g.amt / inc) * 100) : 0;
+              return `<div>
+                <div class="flex justify-between text-[11.5px] mb-0.5">
+                  <span class="font-medium text-rose-100 truncate pr-2">${esc(g.name)}</span>
+                  <span class="num font-bold text-white flex-none">${p}% · ${fmt(g.amt)}</span>
+                </div>
+                <div class="h-1.5 bg-white/15 rounded-full overflow-hidden">
+                  <div class="h-full bg-rose-200 rounded-full" style="width:${Math.min(100, p)}%"></div>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        `}
+      </div>
+    </div>
+    <!-- Pagination Dots -->
+    <div class="hero-dots">
+      <button class="hero-dot ${heroSlide === 0 ? 'active' : ''}" data-act="heroslide" data-idx="0" aria-label="Summary view"></button>
+      <button class="hero-dot ${heroSlide === 1 ? 'active' : ''}" data-act="heroslide" data-idx="1" aria-label="Bills pie chart"></button>
+      <button class="hero-dot ${heroSlide === 2 ? 'active' : ''}" data-act="heroslide" data-idx="2" aria-label="Income percentage breakdown"></button>
+    </div>
+
+    <!-- Bills Section -->
+    <div class="flex items-end justify-between px-1 mb-2.5">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--mut)] m-0">Monthly Bills</h2>
+      <span class="text-[11px] text-[var(--mut)]">Swipe right or tick the box</span>
+    </div>
+    <div class="surface-card overflow-hidden">
+  `;
+
+  const rowHtml = (i, p) => {
+    const meta = [i.due ? 'Due ' + i.due + 'th' : '', i.end ? 'Ends ' + monthName(i.end) : ''].filter(Boolean).join(' • ');
+    return `
+      <div class="row${p ? ' paid' : ''}" data-id="${i.id}" data-hint="${p ? '↩ Undo' : '✓ Paid'}">
+        <div class="rowin${p ? ' paid' : ''}">
+          <button class="ck" data-act="toggle" data-id="${i.id}" aria-label="Mark paid">${checkSvg}</button>
+          <button class="flex-1 min-w-0 text-left nm" data-act="edit" data-id="${i.id}">
+            <em class="block truncate">${esc(i.name)}</em>
+            ${meta ? `<span class="block text-xs text-[var(--mut)] mt-0.5 font-medium">${esc(meta)}</span>` : ''}
+          </button>
+          <span class="num text-[14.5px] font-bold ${i.amount ? (p ? 'text-[var(--mut)]' : 'text-[var(--ink)]') : 'text-amber-500 text-xs font-semibold bg-amber-500/10 px-2.5 py-1 rounded-full'}">
+            ${i.amount ? fmt(i.amount) : 'Set RM'}
+          </span>
+        </div>
+      </div>
+    `;
+  };
+  const openItems = items.filter(i => !paid[i.id]);
+  const doneItems = items.filter(i => paid[i.id]);
+  openItems.forEach(i => { h += rowHtml(i, false); });
+  if (!openItems.length) h += `<div class="px-4 py-7 text-center text-sm font-bold text-[var(--ok)]">All bills paid for ${monthName(ym)} ✓</div>`;
+  const doneHtml = doneItems.length ? `<details id="paidbox" class="surface-card overflow-hidden mt-5" ${paidOpen ? 'open' : ''}><summary class="px-4 py-3.5 flex items-center justify-between cursor-pointer font-semibold text-sm text-[var(--mut)]"><span>Paid this month (${doneItems.length})</span><span class="flex items-center gap-2.5"><span class="num font-bold">${fmt(paidAmt)}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></summary><div class="border-t border-[var(--rule)]">${doneItems.map(i => rowHtml(i, true)).join('')}</div></details>` : '';
+
+  h += `
+    </div>
+    <button data-act="addbill" class="btn-satin w-full mt-3 py-3 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-1.5">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Add a bill
+    </button>
+
+    ${doneHtml}
+
+    <!-- Food & Spending Section -->
+    <div class="flex items-end justify-between px-1 mt-7 mb-2.5">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--mut)] m-0">Food & Spending</h2>
+      <button data-act="editfood" class="text-xs font-bold text-[var(--pen)] hover:underline">Edit budget</button>
+    </div>
+    <div class="surface-card p-4">
+      <div class="flex items-baseline justify-between mb-1.5">
+        <span class="text-sm font-semibold">Food spent</span>
+        <span class="text-sm font-bold num ${foodOver ? 'text-[var(--bad)]' : ''}">${fmt(food)} <span class="text-[var(--mut)] font-medium">/ ${fmt(S.foodBudget)}</span></span>
+      </div>
+      <div class="h-2.5 bg-[var(--bg)] rounded-full overflow-hidden mb-4">
+        <div class="h-full rounded-full transition-all duration-500 ${foodOver ? 'bg-[var(--bad)]' : 'bg-[var(--pen)]'}" style="width:${fpct}%"></div>
+      </div>
+
+      <div class="grid grid-cols-12 gap-2">
+        <div class="col-span-4">
+          <input id="ta" type="number" inputmode="decimal" placeholder="RM 0" >
+        </div>
+        <div class="col-span-4">
+          <select id="tc">
+            <option value="Food">🍔 Food</option>
+            <option value="Transport">🚗 Transport</option>
+            <option value="Kids">🧸 Kids</option>
+            <option value="Other">🛍️ Other</option>
+          </select>
+        </div>
+        <div class="col-span-4">
+          <input id="tn" placeholder="Note">
+        </div>
+      </div>
+      <button data-act="addtx" class="btn-satin w-full mt-2.5 py-2.5 rounded-xl font-bold text-sm">
+        + Log Purchase
+      </button>
+    </div>
+  `;
+
+  if (tx.length) {
+    h += `<div class="surface-card mt-3 overflow-hidden">`;
+    tx.slice().reverse().forEach((t, idx) => {
+      h += `
+        <div class="flex items-center justify-between gap-3 px-4 py-3 ${idx > 0 ? 'border-t border-[var(--rule)]' : ''}">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[var(--bg)] flex items-center justify-center text-base flex-none">${catEmoji[t.cat] || '💸'}</div>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold truncate">${esc(t.cat)}${t.note ? ` <span class="font-normal text-[var(--mut)]">· ${esc(t.note)}</span>` : ''}</div>
+              <div class="text-[11px] font-medium text-[var(--mut)]">${esc(t.d)}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-none">
+            <span class="text-sm font-bold num">${fmt(t.amt)}</span>
+            <button data-act="deltx" data-id="${t.id}" aria-label="Delete" class="w-7 h-7 rounded-full flex items-center justify-center text-[var(--mut)] hover:text-[var(--bad)] hover:bg-rose-500/10 transition">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    });
+    h += `</div>`;
+  }
+
+  // Income Section
+  h += `
+    <div class="flex items-end justify-between px-1 mt-7 mb-2.5">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--mut)] m-0">Monthly Income</h2>
+      <span class="text-xs font-bold text-emerald-500 num">${fmt(inc)}</span>
+    </div>
+    <div class="surface-card overflow-hidden">
+  `;
+  S.income.forEach((i, idx) => {
+    h += `
+      <div class="flex items-center justify-between px-4 py-3.5 ${idx > 0 ? 'border-t border-[var(--rule)]' : ''} hover:bg-[var(--bg)] transition">
+        <button class="flex-1 text-left font-semibold text-[15px]" data-act="editinc" data-id="${i.id}">${esc(i.name)}</button>
+        <span class="text-[15px] font-bold num text-[var(--ok)]">${fmt(i.amount)}</span>
+      </div>
+    `;
+  });
+  h += `
+    </div>
+    <button data-act="addinc" class="btn-satin w-full mt-3 py-3 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-1.5">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Add income
+    </button>
+
+    <!-- Backup & Restore -->
+    <details class="surface-card mt-7 overflow-hidden">
+      <summary class="px-4 py-3.5 flex items-center justify-between cursor-pointer font-semibold text-sm text-[var(--mut)] hover:text-[var(--ink)] transition">
+        <span class="flex items-center gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Backup & Restore Data
+        </span>
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <div class="px-4 pb-4 pt-1 border-t border-[var(--rule)]">
+        <p class="text-xs text-[var(--mut)] mb-2.5 leading-relaxed">Your data is saved locally in this browser. Copy the backup text to save it safely, or paste a previous backup and tap Restore.</p>
+        <textarea id="bk" class="h-24 font-mono text-[11px] leading-snug">${esc(JSON.stringify(S))}</textarea>
+        <div class="grid grid-cols-2 gap-2.5 mt-3">
+          <button data-act="copy" class="btn-satin py-2.5 rounded-xl font-bold text-sm">Copy Backup</button>
+          <button data-act="restore" class="btn-satin py-2.5 rounded-xl font-bold text-sm">Restore</button>
+        </div>
+        <div id="bm" class="text-xs font-semibold text-[var(--ok)] mt-2 min-h-[16px]"></div>
+      </div>
+    </details>
+  `;
+
+  if (toast) h += `<div id="toast" style="position:fixed;left:16px;right:16px;max-width:488px;margin:0 auto;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--satin-red-border);color:#fff;border-radius:6px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:40;font-size:14px;font-weight:600;box-shadow:4px 4px 0 rgba(40,5,8,.35)"><span>${esc(toast.name)} ${toast.paid ? 'marked paid' : 'moved back'}</span><button data-act="undo" style="font-weight:800;text-decoration:underline">Undo</button></div>`;
+  if (editing) h += sheet();
+  $('#app').innerHTML = h;
+}
+
+function sheet() {
+  const e = editing;
+  let name = '', amt = '', due = '', end = '', cat = '', title = '';
+  const food = e.kind === 'food';
+  const isItem = e.kind === 'item' || e.kind === 'newitem';
+
+  if (e.kind === 'item') {
+    const i = S.items.find(x => x.id === e.id);
+    name = i.name; amt = i.amount; due = i.due; end = i.end; cat = i.cat || ''; title = 'Edit bill';
+  } else if (e.kind === 'inc') {
+    const i = S.income.find(x => x.id === e.id);
+    name = i.name; amt = i.amount; title = 'Edit income';
+  } else if (e.kind === 'food') {
+    amt = S.foodBudget; title = 'Monthly food budget';
+  } else {
+    title = e.kind === 'newitem' ? 'New bill' : 'New income';
+  }
+
+  let h = `
+    <div class="sheet">
+      <div class="box">
+        <div class="w-10 h-1.5 bg-[var(--rule)] rounded-full mx-auto mb-4"></div>
+        <div class="text-xl font-extrabold tracking-tight mb-4">${title}</div>
+  `;
+
+  if (!food) {
+    h += `<label class="block text-xs font-bold uppercase tracking-wider text-[var(--mut)] mb-1.5">Name</label><input id="en" value="${esc(name)}" placeholder="e.g. Internet" class="mb-3">`;
+  }
+  h += `<label class="block text-xs font-bold uppercase tracking-wider text-[var(--mut)] mb-1.5">Amount per month (RM)</label><input id="ea" type="number" inputmode="decimal" value="${amt}" class="mb-3">`;
+
+  if (isItem) {
+    h += `
+      <label class="block text-xs font-bold uppercase tracking-wider text-[var(--mut)] mb-1.5">Category</label>
+      <select id="ec" class="mb-3">
+        <option value="" ${!cat ? 'selected' : ''}>Auto (${esc(name ? inferCat(name) : 'Smart detect')})</option>
+        ${BILL_CATS.map(c => `<option value="${esc(c.key)}" ${cat === c.key ? 'selected' : ''}>${esc(c.key)}</option>`).join('')}
+      </select>
+      <div class="grid grid-cols-2 gap-3 mb-2">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[var(--mut)] mb-1.5">Due day (optional)</label>
+          <input id="ed" type="number" inputmode="numeric" min="1" max="31" value="${due}" placeholder="e.g. 25">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[var(--mut)] mb-1.5">Last month (optional)</label>
+          <input id="ee" placeholder="YYYY-MM" value="${end}">
+        </div>
+      </div>
+    `;
+  }
+
+  h += `
+        <div class="flex gap-2.5 mt-5">
+          <button data-act="cancel" class="flex-1 py-3 rounded-xl border border-[var(--rule)] font-bold text-sm hover:bg-[var(--bg)] transition">Cancel</button>
+          <button data-act="save" class="btn-satin flex-1 py-3 rounded-xl font-bold text-sm">Save</button>
+        </div>
+  `;
+
+  if (e.kind === 'item' || e.kind === 'inc') {
+    h += `
+      <button data-act="del" class="w-full mt-2.5 py-2.5 rounded-xl text-sm font-bold transition ${confirmDel ? 'bg-[var(--bad)] text-white' : 'text-[var(--bad)] hover:bg-rose-500/10'}">
+        ${confirmDel ? 'Tap again to permanently delete' : 'Delete'}
+      </button>
+    `;
+  }
+
+  return h + `</div></div>`;
+}
+
+const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+function toggle(id, quiet) {
+  S.paid[ym] = S.paid[ym] || {};
+  S.paid[ym][id] = !S.paid[ym][id];
+  save();
+  clearTimeout(toastT);
+  const it = S.items.find(x => x.id === id);
+  toast = quiet ? null : { id, name: it ? it.name : '', paid: S.paid[ym][id] };
+  if (toast) toastT = setTimeout(() => { toast = null; const t = document.getElementById('toast'); if (t) t.remove(); }, 5000);
+  render();
+}
+
+$('#app').addEventListener('click', ev => {
+  if (ev.target.classList && ev.target.classList.contains('sheet')) {
+    editing = null;
+    confirmDel = false;
+    render();
+    return;
+  }
+  const b = ev.target.closest('[data-act]');
+  if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+
+  if (a === 'prev') { shift(-1); toast = null; }
+  else if (a === 'next') { shift(1); toast = null; }
+  else if (a === 'fliphero') { heroMode = heroMode === 'left' ? 'due' : 'left'; }
+  else if (a === 'heroslide') { heroSlide = Number(b.dataset.idx) || 0; }
+  else if (a === 'undo') { if (toast) toggle(toast.id, true); return; }
+  else if (a === 'toggle') { toggle(id); return; }
+  else if (a === 'edit') { editing = { kind: 'item', id }; confirmDel = false; }
+  else if (a === 'editinc') { editing = { kind: 'inc', id }; confirmDel = false; }
+  else if (a === 'editfood') { editing = { kind: 'food' }; }
+  else if (a === 'addbill') { editing = { kind: 'newitem' }; }
+  else if (a === 'addinc') { editing = { kind: 'newinc' }; }
+  else if (a === 'cancel') { editing = null; confirmDel = false; }
+  else if (a === 'del') {
+    if (!confirmDel) { confirmDel = true; }
+    else {
+      if (editing.kind === 'item') S.items = S.items.filter(x => x.id !== editing.id);
+      else S.income = S.income.filter(x => x.id !== editing.id);
+      editing = null; confirmDel = false; save();
+    }
+  }
+  else if (a === 'save') {
+    const amt = parseFloat($('#ea').value) || 0, e = editing, nm = $('#en') ? $('#en').value.trim() : '';
+    if (e.kind === 'food') S.foodBudget = amt || S.foodBudget;
+    else if (!nm) { $('#en').focus(); return; }
+    else if (e.kind === 'item' || e.kind === 'newitem') {
+      const o = { name: nm, amount: amt, due: $('#ed').value, end: $('#ee').value.trim(), cat: $('#ec') ? $('#ec').value : '' };
+      if (e.kind === 'item') Object.assign(S.items.find(x => x.id === e.id), o);
+      else S.items.push({ id: uid(), ...o });
+    } else {
+      if (e.kind === 'inc') Object.assign(S.income.find(x => x.id === e.id), { name: nm, amount: amt });
+      else S.income.push({ id: uid(), name: nm, amount: amt });
+    }
+    editing = null; save();
+  }
+  else if (a === 'addtx') {
+    const amt = parseFloat($('#ta').value);
+    if (!amt) { $('#ta').focus(); return; }
+    S.tx[ym] = S.tx[ym] || [];
+    S.tx[ym].push({ id: uid(), amt, cat: $('#tc').value, note: $('#tn').value.trim(), d: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) });
+    save();
+  }
+  else if (a === 'deltx') { S.tx[ym] = (S.tx[ym] || []).filter(t => t.id !== id); save(); }
+  else if (a === 'copy') {
+    const t = $('#bk'); t.select();
+    try {
+      document.execCommand('copy');
+      $('#bm').textContent = '✓ Backup copied to clipboard.';
+    } catch (e) {
+      $('#bm').textContent = 'Text selected. Use your phone’s copy option.';
+    }
+    return;
+  }
+  else if (a === 'restore') {
+    try {
+      const d = JSON.parse($('#bk').value);
+      if (!d.items || !d.income) throw 0;
+      S = d; save();
+      $('#bm').textContent = '✓ Data restored successfully.';
+      render();
+      return;
+    } catch (e) {
+      $('#bm').textContent = 'Could not read that backup. Please paste the full text.';
+      return;
+    }
+  }
+  render();
+});
+
+// Touch Swipe for Hero Carousel (live drag left/right) & Bill Rows (right to mark paid)
+let sx = 0, sy = 0, dx = 0, row = null, lock = null;
+let hsx = 0, hsy = 0, hlock = null, hdx = 0, hTrack = null;
+const A = $('#app');
+
+A.addEventListener('touchstart', e => {
+  const ht = e.target.closest('#heroTrack');
+  if (ht && !editing) {
+    hTrack = ht;
+    hsx = e.touches[0].clientX;
+    hsy = e.touches[0].clientY;
+    hdx = 0;
+    hlock = null;
+    hTrack.style.transition = 'none';
+    return;
+  }
+  const r = e.target.closest('.row[data-id]');
+  if (!r || editing) return;
+  row = r; sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; lock = null;
+  row.firstElementChild.style.transition = 'none';
+}, { passive: true });
+
+A.addEventListener('touchmove', e => {
+  if (hTrack) {
+    const x = e.touches[0].clientX - hsx, y = e.touches[0].clientY - hsy;
+    if (hlock === null && (Math.abs(x) > 8 || Math.abs(y) > 8)) hlock = Math.abs(x) > Math.abs(y);
+    if (hlock) {
+      let drag = x;
+      // Gentle rubber-band resistance at the first & last card
+      if ((heroSlide === 0 && drag > 0) || (heroSlide === 2 && drag < 0)) drag *= 0.25;
+      hdx = x;
+      const fade = Math.max(0.75, 1 - Math.abs(drag) / 480);
+      hTrack.style.transform = `translateX(${drag}px)`;
+      hTrack.style.opacity = String(fade);
+      return;
+    }
+  }
+  if (!row) return;
+  const x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+  if (lock === null && (Math.abs(x) > 8 || Math.abs(y) > 8)) lock = Math.abs(x) > Math.abs(y);
+  if (lock) {
+    dx = Math.max(0, Math.min(x, 160));
+    row.firstElementChild.style.transform = `translateX(${dx}px)`;
+  }
+}, { passive: true });
+
+A.addEventListener('touchend', () => {
+  if (hTrack) {
+    hTrack.style.transition = '';
+    if (hlock && Math.abs(hdx) > 55) {
+      if (hdx < 0 && heroSlide < 2) heroSlide++;
+      else if (hdx > 0 && heroSlide > 0) heroSlide--;
+      hTrack = null; hsx = 0; hdx = 0; hlock = null;
+      render();
+      return;
+    }
+    hTrack.style.transform = '';
+    hTrack.style.opacity = '';
+    hTrack = null; hsx = 0; hdx = 0; hlock = null;
+  }
+  if (!row) return;
+  const id = row.dataset.id, go = lock && dx > 85;
+  row.firstElementChild.style.transition = '';
+  row.firstElementChild.style.transform = '';
+  row = null;
+  if (go) toggle(id);
+});
+
+A.addEventListener('toggle', e => { if (e.target.id === 'paidbox') paidOpen = e.target.open; }, true);
+render();
+</script>
+</body>
+</html>
