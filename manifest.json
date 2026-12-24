@@ -1,4 +1,9 @@
-<!-- ... existing code ... -->
+{
+"name": "Due Diary",
+"short_name": "Due Diary",
+"start_url": "./",
+"scope": "./",
+"display": "standalone",
 "background_color": "#f6f3ee",
 "theme_color": "#9e1b24",
 "icons": [
