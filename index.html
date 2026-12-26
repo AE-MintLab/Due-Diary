@@ -389,6 +389,7 @@ const DEF = {
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
 if (!S || !S.items) S = JSON.parse(JSON.stringify(DEF));
+S.act = S.act || {};  // per-month actual amounts: { 'YYYY-MM': { billId: amount } }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 const now = new Date();
@@ -431,7 +432,11 @@ function donutSvg(groups, total) {
 }
 
 function render() {
-  const items = S.items.filter(active);
+  const actMonth = S.act[ym] || {};
+  const items = S.items.filter(active).map(i => {
+    const hasAct = actMonth[i.id] !== undefined && actMonth[i.id] !== null;
+    return { ...i, base: Number(i.amount) || 0, amount: hasAct ? Number(actMonth[i.id]) || 0 : (Number(i.amount) || 0), actual: hasAct ? Number(actMonth[i.id]) || 0 : null };
+  });
   const paid = S.paid[ym] || {};
   const tx = S.tx[ym] || [];
 
@@ -560,7 +565,8 @@ function render() {
   `;
 
   const rowHtml = (i, p) => {
-    const meta = [i.due ? 'Due ' + i.due + 'th' : '', i.end ? 'Ends ' + monthName(i.end) : ''].filter(Boolean).join(' • ');
+    const diff = i.actual !== null && i.actual !== i.base ? 'Budget ' + fmt(i.base) + ' · ' + fmt(Math.abs(i.base - i.actual)) + (i.actual < i.base ? ' under' : ' over') : '';
+    const meta = [i.due ? 'Due ' + i.due + 'th' : '', i.end ? 'Ends ' + monthName(i.end) : '', diff].filter(Boolean).join(' • ');
     return `
       <div class="row${p ? ' paid' : ''}" data-id="${i.id}" data-hint="${p ? '↩ Undo' : '✓ Paid'}">
         <div class="rowin${p ? ' paid' : ''}">
@@ -726,6 +732,10 @@ function sheet() {
     h += `<label class="block text-xs font-bold uppercase tracking-wider text-[var(--mut)] mb-1.5">Name</label><input id="en" value="${esc(name)}" placeholder="e.g. Internet" class="mb-3">`;
   }
   h += `<label class="block text-xs font-bold uppercase tracking-wider text-[var(--mut)] mb-1.5">Amount per month (RM)</label><input id="ea" type="number" inputmode="decimal" value="${amt}" class="mb-3">`;
+  if (e.kind === 'item') {
+    const cur = (S.act[ym] || {})[e.id];
+    h += `<label class="block text-xs font-bold uppercase tracking-wider text-[var(--mut)] mb-1.5">Actual for ${monthName(ym)} (optional)</label><input id="eact" type="number" inputmode="decimal" value="${cur === undefined || cur === null ? '' : cur}" placeholder="Leave blank to use the budget" class="mb-1"><p class="text-xs text-[var(--mut)] mb-3">Only changes this month. Other months keep the budget amount.</p>`;
+  }
 
   if (isItem) {
     h += `
@@ -814,7 +824,12 @@ $('#app').addEventListener('click', ev => {
     else if (!nm) { $('#en').focus(); return; }
     else if (e.kind === 'item' || e.kind === 'newitem') {
       const o = { name: nm, amount: amt, due: $('#ed').value, end: $('#ee').value.trim(), cat: $('#ec') ? $('#ec').value : '' };
-      if (e.kind === 'item') Object.assign(S.items.find(x => x.id === e.id), o);
+      if (e.kind === 'item') {
+        Object.assign(S.items.find(x => x.id === e.id), o);
+        const av = $('#eact') ? $('#eact').value.trim() : '';
+        S.act[ym] = S.act[ym] || {};
+        if (av === '' || isNaN(parseFloat(av))) delete S.act[ym][e.id]; else S.act[ym][e.id] = parseFloat(av);
+      }
       else S.items.push({ id: uid(), ...o });
     } else {
       if (e.kind === 'inc') Object.assign(S.income.find(x => x.id === e.id), { name: nm, amount: amt });
@@ -844,7 +859,7 @@ $('#app').addEventListener('click', ev => {
     try {
       const d = JSON.parse($('#bk').value);
       if (!d.items || !d.income) throw 0;
-      S = d; save();
+      S = d; S.act = S.act || {}; save();
       $('#bm').textContent = '✓ Data restored successfully.';
       render();
       return;
