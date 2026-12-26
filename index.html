@@ -443,7 +443,12 @@ function render() {
   const total = sum(items.map(i => i.amount));
   const paidAmt = sum(items.filter(i => paid[i.id]).map(i => i.amount));
   const paidCount = items.filter(i => paid[i.id]).length;
-  const inc = sum(S.income.map(i => i.amount));
+  const incList = S.income.map(i => {
+    const has = actMonth[i.id] !== undefined && actMonth[i.id] !== null;
+    const base = Number(i.amount) || 0;
+    return { ...i, base, amount: has ? Number(actMonth[i.id]) || 0 : base, actual: has ? Number(actMonth[i.id]) || 0 : null };
+  });
+  const inc = sum(incList.map(i => i.amount));
   const food = sum(tx.filter(t => t.cat === 'Food').map(t => t.amt));
   const other = sum(tx.filter(t => t.cat !== 'Food').map(t => t.amt));
   const left = inc - total - Math.max(S.foodBudget, food) - other;
@@ -663,10 +668,10 @@ function render() {
     </div>
     <div class="surface-card overflow-hidden">
   `;
-  S.income.forEach((i, idx) => {
+  incList.forEach((i, idx) => {
     h += `
       <div class="flex items-center justify-between px-4 py-3.5 ${idx > 0 ? 'border-t border-[var(--rule)]' : ''} hover:bg-[var(--bg)] transition">
-        <button class="flex-1 text-left font-semibold text-[15px]" data-act="editinc" data-id="${i.id}">${esc(i.name)}</button>
+        <button class="flex-1 text-left font-semibold text-[15px]" data-act="editinc" data-id="${i.id}">${esc(i.name)}${i.actual !== null && i.actual !== i.base ? `<span class="block text-xs font-medium text-[var(--mut)]">Usual ${fmt(i.base)}</span>` : ''}</button>
         <span class="text-[15px] font-bold num text-[var(--ok)]">${fmt(i.amount)}</span>
       </div>
     `;
@@ -732,7 +737,7 @@ function sheet() {
     h += `<label class="block text-xs font-bold uppercase tracking-wider text-[var(--mut)] mb-1.5">Name</label><input id="en" value="${esc(name)}" placeholder="e.g. Internet" class="mb-3">`;
   }
   h += `<label class="block text-xs font-bold uppercase tracking-wider text-[var(--mut)] mb-1.5">Amount per month (RM)</label><input id="ea" type="number" inputmode="decimal" value="${amt}" class="mb-3">`;
-  if (e.kind === 'item') {
+  if (e.kind === 'item' || e.kind === 'inc') {
     const cur = (S.act[ym] || {})[e.id];
     h += `<label class="block text-xs font-bold uppercase tracking-wider text-[var(--mut)] mb-1.5">Actual for ${monthName(ym)} (optional)</label><input id="eact" type="number" inputmode="decimal" value="${cur === undefined || cur === null ? '' : cur}" placeholder="Leave blank to use the budget" class="mb-1"><p class="text-xs text-[var(--mut)] mb-3">Only changes this month. Other months keep the budget amount.</p>`;
   }
@@ -832,7 +837,12 @@ $('#app').addEventListener('click', ev => {
       }
       else S.items.push({ id: uid(), ...o });
     } else {
-      if (e.kind === 'inc') Object.assign(S.income.find(x => x.id === e.id), { name: nm, amount: amt });
+      if (e.kind === 'inc') {
+        Object.assign(S.income.find(x => x.id === e.id), { name: nm, amount: amt });
+        const av = $('#eact') ? $('#eact').value.trim() : '';
+        S.act[ym] = S.act[ym] || {};
+        if (av === '' || isNaN(parseFloat(av))) delete S.act[ym][e.id]; else S.act[ym][e.id] = parseFloat(av);
+      }
       else S.income.push({ id: uid(), name: nm, amount: amt });
     }
     editing = null; save();
