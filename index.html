@@ -394,7 +394,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 
 const now = new Date();
 let ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-let editing = null, confirmDel = false, toast = null, toastT = null, paidOpen = false;
+let editing = null, confirmDel = false, toast = null, toastT = null, paidOpen = false, txOpen = false;
 let heroSlide = 0;
 let heroMode = 'left';
 
@@ -638,7 +638,7 @@ function render() {
   `;
 
   if (tx.length) {
-    h += `<div class="surface-card mt-3 overflow-hidden">`;
+    h += `<details id="txbox" class="surface-card mt-3 overflow-hidden" ${txOpen ? 'open' : ''}><summary class="px-4 py-3.5 flex items-center justify-between cursor-pointer font-semibold text-sm text-[var(--mut)]"><span>Purchases this month (${tx.length})</span><span class="flex items-center gap-2.5"><span class="num font-bold">${fmt(Math.round(sum(tx.map(t => t.amt)) * 100) / 100)}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></summary><div class="border-t border-[var(--rule)]">`;
     tx.slice().reverse().forEach((t, idx) => {
       h += `
         <div class="flex items-center justify-between gap-3 px-4 py-3 ${idx > 0 ? 'border-t border-[var(--rule)]' : ''}">
@@ -658,7 +658,7 @@ function render() {
         </div>
       `;
     });
-    h += `</div>`;
+    h += `</div></details>`;
   }
 
   h += `
@@ -998,7 +998,7 @@ A.addEventListener('touchend', () => {
   if (go) toggle(id);
 });
 
-A.addEventListener('toggle', e => { if (e.target.id === 'paidbox') paidOpen = e.target.open; }, true);
+A.addEventListener('toggle', e => { if (e.target.id === 'paidbox') paidOpen = e.target.open; if (e.target.id === 'txbox') txOpen = e.target.open; }, true);
 render();
 </script>
 </body>
